@@ -17,6 +17,8 @@ limitations under the License.
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -36,41 +38,57 @@ func (r *ControlPlane) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-controlplane,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=controlplanes,verbs=create;update,versions=v1beta1,name=mcontrolplane.kb.io,admissionReviewVersions=v1
 
-var _ webhook.Defaulter = &ControlPlane{}
+var _ webhook.CustomDefaulter = &ControlPlane{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *ControlPlane) Default() {
-	controlplanelog.Info("default", "name", r.Name)
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *ControlPlane) Default(ctx context.Context, obj runtime.Object) error {
+	cp, ok := obj.(*ControlPlane)
+	if !ok {
+		return nil
+	}
 
-	r.Spec.TLS = controlPlaneTLSDefaults(r.Spec.TLS)
+	controlplanelog.Info("default", "name", cp.Name)
+
+	cp.Spec.TLS = controlPlaneTLSDefaults(cp.Spec.TLS)
+
+	return nil
 }
 
 // TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-controlplane,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=controlplanes,verbs=create;update,versions=v1beta1,name=vcontrolplane.kb.io,admissionReviewVersions=v1
 
-var _ webhook.Validator = &ControlPlane{}
+var _ webhook.CustomValidator = &ControlPlane{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *ControlPlane) ValidateCreate() (admission.Warnings, error) {
-	controlplanelog.Info("validate create", "name", r.Name)
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *ControlPlane) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	cp, ok := obj.(*ControlPlane)
+	if ok {
+		controlplanelog.Info("validate create", "name", cp.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object creation.
+	// TODO(user): add create validation logic
 	return nil, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *ControlPlane) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	controlplanelog.Info("validate update", "name", r.Name)
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *ControlPlane) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	newCP, _ := newObj.(*ControlPlane)
+	if newCP != nil {
+		controlplanelog.Info("validate update", "name", newCP.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object update.
+	// TODO(user): add update validation logic
 	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *ControlPlane) ValidateDelete() (admission.Warnings, error) {
-	controlplanelog.Info("validate delete", "name", r.Name)
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *ControlPlane) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	cp, _ := obj.(*ControlPlane)
+	if cp != nil {
+		controlplanelog.Info("validate delete", "name", cp.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object deletion.
+	// TODO(user): add delete validation logic
 	return nil, nil
 }
 

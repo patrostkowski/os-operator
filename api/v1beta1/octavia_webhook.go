@@ -1,22 +1,7 @@
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1beta1
 
 import (
+	"context"
 	"errors"
 
 	"k8s.io/apimachinery/pkg/runtime"
@@ -40,78 +25,98 @@ func (r *Octavia) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-octavia,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=octavias,verbs=create;update,versions=v1beta1,name=moctavia.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &Octavia{}
+var _ webhook.CustomDefaulter = &Octavia{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *Octavia) Default() {
-	octavialog.Info("default", "name", r.Name)
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *Octavia) Default(ctx context.Context, obj runtime.Object) error {
+	o, ok := obj.(*Octavia)
+	if !ok {
+		return nil
+	}
 
-	r.Spec.Broker = brokerDefault(r.Spec.Broker, r.Name, defaultVirtualHost)
-	r.Spec.Cache = cacheDefault(r.Spec.Cache)
-	r.Spec.Database = databaseDefault(r.Spec.Database, r.Name)
+	octavialog.Info("default", "name", o.Name)
 
-	r.Spec.API.Image = imageDefault(r.Spec.API.Image, DefaultOctaviaAPIImage)
-	r.Spec.API.TLS = tlsServerDefault(r.Spec.API.TLS, r.Name, "api")
+	o.Spec.Broker = brokerDefault(o.Spec.Broker, o.Name, defaultVirtualHost)
+	o.Spec.Cache = cacheDefault(o.Spec.Cache)
+	o.Spec.Database = databaseDefault(o.Spec.Database, o.Name)
 
-	r.Spec.DriverAgent.Image = imageDefault(r.Spec.DriverAgent.Image, DefaultOctaviaDriverAgentImage)
+	o.Spec.API.Image = imageDefault(o.Spec.API.Image, DefaultOctaviaAPIImage)
+	o.Spec.API.TLS = tlsServerDefault(o.Spec.API.TLS, o.Name, "api")
 
-	r.Spec.HealthManager.Image = imageDefault(r.Spec.HealthManager.Image, DefaultOctaviaHealthManagerImage)
-	r.Spec.HealthManager.InitDHCPImage = imageDefault(r.Spec.HealthManager.InitDHCPImage, DefaultOctaviaHealthManagerInitDHCPImage)
-	r.Spec.HealthManager.InitOVSImage = imageDefault(r.Spec.HealthManager.InitOVSImage, DefaultOVSSwitchImage)
+	o.Spec.DriverAgent.Image = imageDefault(o.Spec.DriverAgent.Image, DefaultOctaviaDriverAgentImage)
 
-	r.Spec.Housekeeping.Image = imageDefault(r.Spec.Housekeeping.Image, DefaultOctaviaHousekeepingImage)
+	o.Spec.HealthManager.Image = imageDefault(o.Spec.HealthManager.Image, DefaultOctaviaHealthManagerImage)
+	o.Spec.HealthManager.InitDHCPImage = imageDefault(o.Spec.HealthManager.InitDHCPImage, DefaultOctaviaHealthManagerInitDHCPImage)
+	o.Spec.HealthManager.InitOVSImage = imageDefault(o.Spec.HealthManager.InitOVSImage, DefaultOVSSwitchImage)
 
-	r.Spec.Worker.Image = imageDefault(r.Spec.Worker.Image, DefaultOctaviaWorkerImage)
+	o.Spec.Housekeeping.Image = imageDefault(o.Spec.Housekeeping.Image, DefaultOctaviaHousekeepingImage)
 
-	if r.Spec.Amphora.Enabled {
-		if r.Spec.Amphora.ImageURL == "" {
-			r.Spec.Amphora.ImageURL = DefaultAmphoraImageURL
+	o.Spec.Worker.Image = imageDefault(o.Spec.Worker.Image, DefaultOctaviaWorkerImage)
+
+	if o.Spec.Amphora.Enabled {
+		if o.Spec.Amphora.ImageURL == "" {
+			o.Spec.Amphora.ImageURL = DefaultAmphoraImageURL
 		}
-		if r.Spec.Amphora.ManagementCIDR == "" {
-			r.Spec.Amphora.ManagementCIDR = "172.28.0.0/24"
+		if o.Spec.Amphora.ManagementCIDR == "" {
+			o.Spec.Amphora.ManagementCIDR = "172.28.0.0/24"
 		}
 	}
 
-	r.Spec.API.NodeSelector = nodeSelectorDefault(r.Spec.API.NodeSelector, r.Spec.NodeSelector)
-	r.Spec.DriverAgent.NodeSelector = nodeSelectorDefault(r.Spec.DriverAgent.NodeSelector, r.Spec.NodeSelector)
-	r.Spec.HealthManager.NodeSelector = nodeSelectorDefault(r.Spec.HealthManager.NodeSelector, r.Spec.NodeSelector)
-	r.Spec.Housekeeping.NodeSelector = nodeSelectorDefault(r.Spec.Housekeeping.NodeSelector, r.Spec.NodeSelector)
-	r.Spec.Worker.NodeSelector = nodeSelectorDefault(r.Spec.Worker.NodeSelector, r.Spec.NodeSelector)
+	o.Spec.API.NodeSelector = nodeSelectorDefault(o.Spec.API.NodeSelector, o.Spec.NodeSelector)
+	o.Spec.DriverAgent.NodeSelector = nodeSelectorDefault(o.Spec.DriverAgent.NodeSelector, o.Spec.NodeSelector)
+	o.Spec.HealthManager.NodeSelector = nodeSelectorDefault(o.Spec.HealthManager.NodeSelector, o.Spec.NodeSelector)
+	o.Spec.Housekeeping.NodeSelector = nodeSelectorDefault(o.Spec.Housekeeping.NodeSelector, o.Spec.NodeSelector)
+	o.Spec.Worker.NodeSelector = nodeSelectorDefault(o.Spec.Worker.NodeSelector, o.Spec.NodeSelector)
+
+	return nil
 }
 
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-octavia,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=octavias,verbs=create;update,versions=v1beta1,name=voctavia.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &Octavia{}
+var _ webhook.CustomValidator = &Octavia{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *Octavia) ValidateCreate() (admission.Warnings, error) {
-	octavialog.Info("validate create", "name", r.Name)
-
-	if err := r.validateProviders(); err != nil {
-		return admission.Warnings{}, err
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Octavia) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	o, ok := obj.(*Octavia)
+	if ok {
+		octavialog.Info("validate create", "name", o.Name)
 	}
 
-	return admission.Warnings{}, nil
-}
-
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *Octavia) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	octavialog.Info("validate update", "name", r.Name)
-
-	if err := r.validateProviders(); err != nil {
-		return admission.Warnings{}, err
+	if o != nil {
+		if err := o.validateProviders(); err != nil {
+			return nil, err
+		}
 	}
 
-	// TODO amphora managementCIDR should be immutable
-
-	return admission.Warnings{}, nil
+	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *Octavia) ValidateDelete() (admission.Warnings, error) {
-	octavialog.Info("validate delete", "name", r.Name)
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Octavia) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	o, _ := newObj.(*Octavia)
+	if o != nil {
+		octavialog.Info("validate update", "name", o.Name)
+	}
 
-	return admission.Warnings{}, nil
+	if o != nil {
+		if err := o.validateProviders(); err != nil {
+			return nil, err
+		}
+	}
+
+	// TODO(user): amphora ManagementCIDR should be immutable
+
+	return nil, nil
+}
+
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Octavia) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	o, _ := obj.(*Octavia)
+	if o != nil {
+		octavialog.Info("validate delete", "name", o.Name)
+	}
+
+	return nil, nil
 }
 
 func (r *Octavia) validateProviders() error {

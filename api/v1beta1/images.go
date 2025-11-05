@@ -60,13 +60,13 @@ const (
 
 	DefaultRallyImage = "xrally/xrally-openstack:3.0.0"
 
-	DefaultMariaDBImage         = "docker.io/bitnami/mariadb:10.5.8-debian-10-r21"
-	DefaultMariaDBExporterImage = "docker.io/bitnami/mysqld-exporter:0.13.0"
+	DefaultMariaDBImage         = "docker.io/bitnamilegacy/mariadb:10.5.8-debian-10-r21"
+	DefaultMariaDBExporterImage = "docker.io/bitnamilegacy/mysqld-exporter:0.13.0"
 
-	DefaultMemcachedImage         = "docker.io/bitnami/memcached:1.6.9-debian-10-r0"
-	DefaultMemcachedExporterImage = "docker.io/bitnami/memcached-exporter:0.9.0"
+	DefaultMemcachedImage         = "docker.io/bitnamilegacy/memcached:1.6.9-debian-10-r0"
+	DefaultMemcachedExporterImage = "docker.io/bitnamilegacy/memcached-exporter:0.9.0"
 
-	DefaultRabbitMQImage           = "docker.io/bitnami/rabbitmq:3.8.9-debian-10-r58"
+	DefaultRabbitMQImage           = "docker.io/bitnamilegacy/rabbitmq:3.8.9-debian-10-r58"
 	DefaultRabbitMQManagementImage = "rabbitmq:3.8.9-management"
 
 	DefaultTLSProxyImage = "haproxy:3.0.2"

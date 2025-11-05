@@ -1,22 +1,8 @@
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -35,46 +21,61 @@ func (r *NovaComputeSet) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-novacomputeset,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=novacomputesets,verbs=create;update,versions=v1beta1,name=mnovacomputeset.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &NovaComputeSet{}
+var _ webhook.CustomDefaulter = &NovaComputeSet{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *NovaComputeSet) Default() {
-	novacomputesetlog.Info("default", "name", r.Name)
-
-	if r.Spec.Cell == "" {
-		r.Spec.Cell = "cell1"
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *NovaComputeSet) Default(ctx context.Context, obj runtime.Object) error {
+	ncs, ok := obj.(*NovaComputeSet)
+	if !ok {
+		return nil
 	}
 
-	r.Spec.Image = imageDefault(r.Spec.Image, DefaultNovaComputeImage)
-	r.Spec.Libvirtd.Image = imageDefault(r.Spec.Libvirtd.Image, DefaultNovaLibvirtdImage)
-	r.Spec.SSH.Image = imageDefault(r.Spec.SSH.Image, DefaultNovaComputeSSHImage)
+	novacomputesetlog.Info("default", "name", ncs.Name)
+
+	if ncs.Spec.Cell == "" {
+		ncs.Spec.Cell = "cell1"
+	}
+
+	ncs.Spec.Image = imageDefault(ncs.Spec.Image, DefaultNovaComputeImage)
+	ncs.Spec.Libvirtd.Image = imageDefault(ncs.Spec.Libvirtd.Image, DefaultNovaLibvirtdImage)
+	ncs.Spec.SSH.Image = imageDefault(ncs.Spec.SSH.Image, DefaultNovaComputeSSHImage)
+
+	return nil
 }
 
-// TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-novacomputeset,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=novacomputesets,verbs=create;update,versions=v1beta1,name=vnovacomputeset.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &NovaComputeSet{}
+var _ webhook.CustomValidator = &NovaComputeSet{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *NovaComputeSet) ValidateCreate() (admission.Warnings, error) {
-	novacomputesetlog.Info("validate create", "name", r.Name)
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *NovaComputeSet) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	ncs, ok := obj.(*NovaComputeSet)
+	if ok {
+		novacomputesetlog.Info("validate create", "name", ncs.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object creation.
-	return admission.Warnings{}, nil
+	// TODO(user): add create validation logic
+	return nil, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *NovaComputeSet) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	novacomputesetlog.Info("validate update", "name", r.Name)
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *NovaComputeSet) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	newNCS, _ := newObj.(*NovaComputeSet)
+	if newNCS != nil {
+		novacomputesetlog.Info("validate update", "name", newNCS.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object update.
-	return admission.Warnings{}, nil
+	// TODO(user): add update validation logic
+	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *NovaComputeSet) ValidateDelete() (admission.Warnings, error) {
-	novacomputesetlog.Info("validate delete", "name", r.Name)
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *NovaComputeSet) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	ncs, _ := obj.(*NovaComputeSet)
+	if ncs != nil {
+		novacomputesetlog.Info("validate delete", "name", ncs.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object deletion.
-	return admission.Warnings{}, nil
+	// TODO(user): add delete validation logic
+	return nil, nil
 }

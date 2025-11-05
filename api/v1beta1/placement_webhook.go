@@ -1,22 +1,8 @@
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -33,48 +19,61 @@ func (r *Placement) SetupWebhookWithManager(mgr ctrl.Manager) error {
 		Complete()
 }
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-placement,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=placements,verbs=create;update,versions=v1beta1,name=mplacement.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &Placement{}
+var _ webhook.CustomDefaulter = &Placement{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *Placement) Default() {
-	placementlog.Info("default", "name", r.Name)
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *Placement) Default(ctx context.Context, obj runtime.Object) error {
+	p, ok := obj.(*Placement)
+	if !ok {
+		return nil
+	}
 
-	r.Spec.Cache = cacheDefault(r.Spec.Cache)
-	r.Spec.Database = databaseDefault(r.Spec.Database, r.Name)
+	placementlog.Info("default", "name", p.Name)
 
-	r.Spec.API.Image = imageDefault(r.Spec.API.Image, DefaultPlacementAPIImage)
-	r.Spec.API.TLS = tlsServerDefault(r.Spec.API.TLS, r.Name, "api")
+	p.Spec.Cache = cacheDefault(p.Spec.Cache)
+	p.Spec.Database = databaseDefault(p.Spec.Database, p.Name)
+
+	p.Spec.API.Image = imageDefault(p.Spec.API.Image, DefaultPlacementAPIImage)
+	p.Spec.API.TLS = tlsServerDefault(p.Spec.API.TLS, p.Name, "api")
+
+	return nil
 }
 
-// TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-placement,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=placements,verbs=create;update,versions=v1beta1,name=vplacement.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &Placement{}
+var _ webhook.CustomValidator = &Placement{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *Placement) ValidateCreate() (admission.Warnings, error) {
-	placementlog.Info("validate create", "name", r.Name)
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Placement) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	p, ok := obj.(*Placement)
+	if ok {
+		placementlog.Info("validate create", "name", p.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object creation.
-	return admission.Warnings{}, nil
+	// TODO(user): add create validation logic
+	return nil, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *Placement) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	placementlog.Info("validate update", "name", r.Name)
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Placement) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	newP, _ := newObj.(*Placement)
+	if newP != nil {
+		placementlog.Info("validate update", "name", newP.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object update.
-	return admission.Warnings{}, nil
+	// TODO(user): add update validation logic
+	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *Placement) ValidateDelete() (admission.Warnings, error) {
-	placementlog.Info("validate delete", "name", r.Name)
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Placement) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	p, _ := obj.(*Placement)
+	if p != nil {
+		placementlog.Info("validate delete", "name", p.Name)
+	}
 
-	// TODO(user): fill in your validation logic upon object deletion.
-	return admission.Warnings{}, nil
+	// TODO(user): add delete validation logic
+	return nil, nil
 }

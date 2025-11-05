@@ -5,93 +5,13 @@ metadata:
   name: manager-role
 rules:
 - apiGroups:
-  - apps
-  resources:
-  - daemonsets
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - apps
-  resources:
-  - deployments
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - apps
-  resources:
-  - statefulsets
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - batch
-  resources:
-  - jobs
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - ceph.rook.io
-  resources:
-  - cephblockpools
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-- apiGroups:
-  - ceph.rook.io
-  resources:
-  - cephclients
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-- apiGroups:
-  - cert-manager.io
-  resources:
-  - certificates
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-- apiGroups:
-  - cert-manager.io
-  resources:
-  - issuers
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-- apiGroups:
   - ""
   resources:
   - configmaps
+  - persistentvolumeclaims
+  - secrets
+  - serviceaccounts
+  - services
   verbs:
   - create
   - delete
@@ -120,33 +40,17 @@ rules:
   - ""
   resources:
   - nodes
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - ""
-  resources:
-  - persistentvolumeclaims
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - ""
-  resources:
   - pods
   verbs:
   - get
   - list
   - watch
 - apiGroups:
-  - ""
+  - apps
   resources:
-  - secrets
+  - daemonsets
+  - deployments
+  - statefulsets
   verbs:
   - create
   - delete
@@ -155,9 +59,9 @@ rules:
   - update
   - watch
 - apiGroups:
-  - ""
+  - batch
   resources:
-  - serviceaccounts
+  - jobs
   verbs:
   - create
   - delete
@@ -166,16 +70,27 @@ rules:
   - update
   - watch
 - apiGroups:
-  - ""
+  - ceph.rook.io
   resources:
-  - services
+  - cephblockpools
+  - cephclients
   verbs:
   - create
   - delete
   - get
   - list
   - update
-  - watch
+- apiGroups:
+  - cert-manager.io
+  resources:
+  - certificates
+  - issuers
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - update
 - apiGroups:
   - monitoring.coreos.com
   resources:
@@ -202,733 +117,33 @@ rules:
   - openstack.ospk8s.com
   resources:
   - barbicans
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - barbicans/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - barbicans/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - cinders
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - cinders/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - cinders/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - controlplanes
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - controlplanes/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - controlplanes/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - glances
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - glances/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - glances/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - heats
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - heats/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - heats/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - horizons
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - horizons/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - horizons/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - keystones
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystones/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystones/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - keystoneservices
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystoneservices/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystoneservices/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - keystoneusers
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystoneusers/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - keystoneusers/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - magnums
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - magnums/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - magnums/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - manilas
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - manilas/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - manilas/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - mariadbdatabases
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - mariadbdatabases/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - mariadbdatabases/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - mariadbs
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - mariadbs/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - mariadbs/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - memcacheds
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - memcacheds/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - memcacheds/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - neutrons
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - neutrons/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - neutrons/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novacells
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacells/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacells/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novacomputenodes
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacomputenodes/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacomputenodes/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novacomputesets
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacomputesets/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novacomputesets/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novaflavors
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novaflavors/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novaflavors/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novahostaggregates
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novahostaggregates/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novahostaggregates/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novakeypairs
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novakeypairs/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novakeypairs/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - novas
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novas/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - novas/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - octavias
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - octavias/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - octavias/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - ovncontrolplanes
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - ovncontrolplanes/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - ovncontrolplanes/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - placements
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - placements/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - placements/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - rabbitmqs
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rabbitmqs/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rabbitmqs/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - rabbitmqusers
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rabbitmqusers/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rabbitmqusers/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - rallies
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rallies/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
-  - rallies/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - openstack.ospk8s.com
-  resources:
   - rallytasks
   verbs:
   - create
@@ -941,12 +156,68 @@ rules:
 - apiGroups:
   - openstack.ospk8s.com
   resources:
+  - barbicans/finalizers
+  - cinders/finalizers
+  - controlplanes/finalizers
+  - glances/finalizers
+  - heats/finalizers
+  - horizons/finalizers
+  - keystones/finalizers
+  - keystoneservices/finalizers
+  - keystoneusers/finalizers
+  - magnums/finalizers
+  - manilas/finalizers
+  - mariadbdatabases/finalizers
+  - mariadbs/finalizers
+  - memcacheds/finalizers
+  - neutrons/finalizers
+  - novacells/finalizers
+  - novacomputenodes/finalizers
+  - novacomputesets/finalizers
+  - novaflavors/finalizers
+  - novahostaggregates/finalizers
+  - novakeypairs/finalizers
+  - novas/finalizers
+  - octavias/finalizers
+  - ovncontrolplanes/finalizers
+  - placements/finalizers
+  - rabbitmqs/finalizers
+  - rabbitmqusers/finalizers
+  - rallies/finalizers
   - rallytasks/finalizers
   verbs:
   - update
 - apiGroups:
   - openstack.ospk8s.com
   resources:
+  - barbicans/status
+  - cinders/status
+  - controlplanes/status
+  - glances/status
+  - heats/status
+  - horizons/status
+  - keystones/status
+  - keystoneservices/status
+  - keystoneusers/status
+  - magnums/status
+  - manilas/status
+  - mariadbdatabases/status
+  - mariadbs/status
+  - memcacheds/status
+  - neutrons/status
+  - novacells/status
+  - novacomputenodes/status
+  - novacomputesets/status
+  - novaflavors/status
+  - novahostaggregates/status
+  - novakeypairs/status
+  - novas/status
+  - octavias/status
+  - ovncontrolplanes/status
+  - placements/status
+  - rabbitmqs/status
+  - rabbitmqusers/status
+  - rallies/status
   - rallytasks/status
   verbs:
   - get
@@ -956,16 +227,6 @@ rules:
   - rbac.authorization.k8s.io
   resources:
   - rolebindings
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - rbac.authorization.k8s.io
-  resources:
   - roles
   verbs:
   - create

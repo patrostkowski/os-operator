@@ -17,6 +17,8 @@ limitations under the License.
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -37,45 +39,53 @@ func (r *Barbican) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-barbican,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=barbicans,verbs=create;update,versions=v1beta1,name=mbarbican.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &Barbican{}
+var _ webhook.CustomDefaulter = &Barbican{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *Barbican) Default() {
-	barbicanlog.Info("default", "name", r.Name)
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *Barbican) Default(ctx context.Context, obj runtime.Object) error {
+	b, ok := obj.(*Barbican)
+	if !ok {
+		// not our type, nothing to do
+		return nil
+	}
 
-	r.Spec.Broker = brokerDefault(r.Spec.Broker, r.Name, defaultVirtualHost)
-	r.Spec.Cache = cacheDefault(r.Spec.Cache)
-	r.Spec.Database = databaseDefault(r.Spec.Database, r.Name)
+	barbicanlog.Info("default", "name", b.Name)
 
-	r.Spec.API.Image = imageDefault(r.Spec.Image, DefaultBarbicanAPIImage)
-	r.Spec.API.TLS = tlsServerDefault(r.Spec.API.TLS, r.Name, "api")
+	b.Spec.Broker = brokerDefault(b.Spec.Broker, b.Name, defaultVirtualHost)
+	b.Spec.Cache = cacheDefault(b.Spec.Cache)
+	b.Spec.Database = databaseDefault(b.Spec.Database, b.Name)
 
-	r.Spec.Worker.Image = imageDefault(r.Spec.Image, DefaultBarbicanWorkerImage)
+	b.Spec.API.Image = imageDefault(b.Spec.Image, DefaultBarbicanAPIImage)
+	b.Spec.API.TLS = tlsServerDefault(b.Spec.API.TLS, b.Name, "api")
+
+	b.Spec.Worker.Image = imageDefault(b.Spec.Image, DefaultBarbicanWorkerImage)
+
+	return nil
 }
 
 // TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-barbican,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=barbicans,verbs=create;update,versions=v1beta1,name=vbarbican.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &Barbican{}
+var _ webhook.CustomValidator = &Barbican{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *Barbican) ValidateCreate() (admission.Warnings, error) {
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Barbican) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
 	barbicanlog.Info("validate create", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object creation.
 	return admission.Warnings{}, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *Barbican) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Barbican) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
 	barbicanlog.Info("validate update", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object update.
 	return admission.Warnings{}, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *Barbican) ValidateDelete() (admission.Warnings, error) {
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Barbican) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
 	barbicanlog.Info("validate delete", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object deletion.

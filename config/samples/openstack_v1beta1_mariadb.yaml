@@ -3,7 +3,7 @@ kind: MariaDB
 metadata:
   name: mariadb
 spec:
-  image: docker.io/bitnami/mariadb:10.5.8-debian-10-r21
+  image: docker.io/bitnamilegacy/mariadb:10.5.8-debian-10-r21
   volume:
     capacity: 50Gi
     storageClass: ceph-block-ssd

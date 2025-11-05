@@ -13,17 +13,17 @@ spec:
       openstack/cloud: openstack
       openstack/compute-node: enabled
   broker:
-    image: docker.io/bitnami/rabbitmq:3.8.9-debian-10-r58
+    image: docker.io/bitnamilegacy/rabbitmq:3.8.9-debian-10-r58
     volume:
       capacity: 50Gi
       storageClass: ceph-block-ssd
   cache:
-    image: docker.io/bitnami/memcached:1.6.9-debian-10-r0
+    image: docker.io/bitnamilegacy/memcached:1.6.9-debian-10-r0
     volume:
       capacity: 50Gi
       storageClass: ceph-block-ssd
   database:
-    image: docker.io/bitnami/mariadb:10.5.8-debian-10-r21
+    image: docker.io/bitnamilegacy/mariadb:10.5.8-debian-10-r21
     volume:
       capacity: 50Gi
       storageClass: ceph-block-ssd

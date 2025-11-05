@@ -1,22 +1,8 @@
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -33,54 +19,67 @@ func (r *Heat) SetupWebhookWithManager(mgr ctrl.Manager) error {
 		Complete()
 }
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-heat,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=heats,verbs=create;update,versions=v1beta1,name=mheat.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &Heat{}
+var _ webhook.CustomDefaulter = &Heat{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *Heat) Default() {
-	heatlog.Info("default", "name", r.Name)
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *Heat) Default(ctx context.Context, obj runtime.Object) error {
+	h, ok := obj.(*Heat)
+	if !ok {
+		return nil
+	}
 
-	r.Spec.Broker = brokerDefault(r.Spec.Broker, r.Name, defaultVirtualHost)
-	r.Spec.Cache = cacheDefault(r.Spec.Cache)
-	r.Spec.Database = databaseDefault(r.Spec.Database, r.Name)
+	heatlog.Info("default", "name", h.Name)
 
-	r.Spec.API.Image = imageDefault(r.Spec.API.Image, DefaultHeatAPIImage)
-	r.Spec.API.TLS = tlsServerDefault(r.Spec.API.TLS, r.Name, "api")
+	h.Spec.Broker = brokerDefault(h.Spec.Broker, h.Name, defaultVirtualHost)
+	h.Spec.Cache = cacheDefault(h.Spec.Cache)
+	h.Spec.Database = databaseDefault(h.Spec.Database, h.Name)
 
-	r.Spec.CFN.Image = imageDefault(r.Spec.CFN.Image, DefaultHeatCFNImage)
-	r.Spec.CFN.TLS = tlsServerDefault(r.Spec.CFN.TLS, r.Name, "cfn")
+	h.Spec.API.Image = imageDefault(h.Spec.API.Image, DefaultHeatAPIImage)
+	h.Spec.API.TLS = tlsServerDefault(h.Spec.API.TLS, h.Name, "api")
 
-	r.Spec.Engine.Image = imageDefault(r.Spec.Engine.Image, DefaultHeatEngineImage)
+	h.Spec.CFN.Image = imageDefault(h.Spec.CFN.Image, DefaultHeatCFNImage)
+	h.Spec.CFN.TLS = tlsServerDefault(h.Spec.CFN.TLS, h.Name, "cfn")
+
+	h.Spec.Engine.Image = imageDefault(h.Spec.Engine.Image, DefaultHeatEngineImage)
+
+	return nil
 }
 
-// TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-heat,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=heats,verbs=create;update,versions=v1beta1,name=vheat.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &Heat{}
+var _ webhook.CustomValidator = &Heat{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *Heat) ValidateCreate() (admission.Warnings, error) {
-	heatlog.Info("validate create", "name", r.Name)
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Heat) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	h, ok := obj.(*Heat)
+	if ok {
+		heatlog.Info("validate create", "name", h.Name)
+	}
 
 	// TODO(user): fill in your validation logic upon object creation.
-	return admission.Warnings{}, nil
+	return nil, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *Heat) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	heatlog.Info("validate update", "name", r.Name)
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Heat) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	newH, _ := newObj.(*Heat)
+	if newH != nil {
+		heatlog.Info("validate update", "name", newH.Name)
+	}
 
 	// TODO(user): fill in your validation logic upon object update.
-	return admission.Warnings{}, nil
+	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *Heat) ValidateDelete() (admission.Warnings, error) {
-	heatlog.Info("validate delete", "name", r.Name)
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Heat) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	h, _ := obj.(*Heat)
+	if h != nil {
+		heatlog.Info("validate delete", "name", h.Name)
+	}
 
 	// TODO(user): fill in your validation logic upon object deletion.
-	return admission.Warnings{}, nil
+	return nil, nil
 }

@@ -3,7 +3,7 @@ kind: Memcached
 metadata:
   name: memcached
 spec:
-  image: docker.io/bitnami/memcached:1.6.9-debian-10-r0
+  image: docker.io/bitnamilegacy/memcached:1.6.9-debian-10-r0
   resources:
     requests:
       cpu: 100m

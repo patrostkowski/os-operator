@@ -1,22 +1,8 @@
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -34,43 +20,65 @@ func (r *KeystoneUser) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-keystoneuser,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=keystoneusers,verbs=create;update,versions=v1beta1,name=mkeystoneuser.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &KeystoneUser{}
+var _ webhook.CustomDefaulter = &KeystoneUser{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *KeystoneUser) Default() {
-	keystoneuserlog.Info("default", "name", r.Name)
-
-	if r.Spec.Domain == "" {
-		r.Spec.Domain = "Default"
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *KeystoneUser) Default(ctx context.Context, obj runtime.Object) error {
+	ku, ok := obj.(*KeystoneUser)
+	if !ok {
+		return nil
 	}
 
-	if r.Spec.ProjectDomain == "" {
-		r.Spec.ProjectDomain = "Default"
+	keystoneuserlog.Info("default", "name", ku.Name)
+
+	if ku.Spec.Domain == "" {
+		ku.Spec.Domain = "Default"
 	}
 
-	if len(r.Spec.Roles) == 0 {
-		r.Spec.Roles = []string{"admin"}
+	if ku.Spec.ProjectDomain == "" {
+		ku.Spec.ProjectDomain = "Default"
 	}
+
+	if len(ku.Spec.Roles) == 0 {
+		ku.Spec.Roles = []string{"admin"}
+	}
+
+	return nil
 }
 
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-keystoneuser,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=keystoneusers,verbs=create;update,versions=v1beta1,name=vkeystoneuser.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &KeystoneUser{}
+var _ webhook.CustomValidator = &KeystoneUser{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *KeystoneUser) ValidateCreate() (admission.Warnings, error) {
-	keystoneuserlog.Info("validate create", "name", r.Name)
-	return admission.Warnings{}, nil
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *KeystoneUser) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	ku, ok := obj.(*KeystoneUser)
+	if ok {
+		keystoneuserlog.Info("validate create", "name", ku.Name)
+	}
+
+	// TODO(user): add create validation logic
+	return nil, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *KeystoneUser) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
-	keystoneuserlog.Info("validate update", "name", r.Name)
-	return admission.Warnings{}, nil
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *KeystoneUser) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	newKU, _ := newObj.(*KeystoneUser)
+	if newKU != nil {
+		keystoneuserlog.Info("validate update", "name", newKU.Name)
+	}
+
+	// TODO(user): add update validation logic
+	return nil, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *KeystoneUser) ValidateDelete() (admission.Warnings, error) {
-	keystoneuserlog.Info("validate delete", "name", r.Name)
-	return admission.Warnings{}, nil
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *KeystoneUser) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
+	ku, _ := obj.(*KeystoneUser)
+	if ku != nil {
+		keystoneuserlog.Info("validate delete", "name", ku.Name)
+	}
+
+	// TODO(user): add delete validation logic
+	return nil, nil
 }

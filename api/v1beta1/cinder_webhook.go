@@ -17,6 +17,8 @@ limitations under the License.
 package v1beta1
 
 import (
+	"context"
+
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -37,10 +39,15 @@ func (r *Cinder) SetupWebhookWithManager(mgr ctrl.Manager) error {
 
 //+kubebuilder:webhook:path=/mutate-openstack-ospk8s-com-v1beta1-cinder,mutating=true,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=cinders,verbs=create;update,versions=v1beta1,name=mcinder.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Defaulter = &Cinder{}
+var _ webhook.CustomDefaulter = &Cinder{}
 
-// Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *Cinder) Default() {
+// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
+func (r *Cinder) Default(ctx context.Context, obj runtime.Object) error {
+	r, ok := obj.(*Cinder)
+	if !ok {
+		// not our type, nothing to do
+		return nil
+	}
 	cinderlog.Info("default", "name", r.Name)
 
 	r.Spec.Broker = brokerDefault(r.Spec.Broker, r.Name, defaultVirtualHost)
@@ -55,31 +62,33 @@ func (r *Cinder) Default() {
 	r.Spec.Scheduler.Image = imageDefault(r.Spec.Image, DefaultCinderSchedulerImage)
 
 	r.Spec.Volume.Image = imageDefault(r.Spec.Image, DefaultCinderVolumeImage)
+
+	return nil
 }
 
 // TODO(user): change verbs to "verbs=create;update;delete" if you want to enable deletion validation.
 //+kubebuilder:webhook:path=/validate-openstack-ospk8s-com-v1beta1-cinder,mutating=false,failurePolicy=fail,sideEffects=None,groups=openstack.ospk8s.com,resources=cinders,verbs=create;update,versions=v1beta1,name=vcinder.kb.io,admissionReviewVersions={v1,v1beta1}
 
-var _ webhook.Validator = &Cinder{}
+var _ webhook.CustomValidator = &Cinder{}
 
-// ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *Cinder) ValidateCreate() (admission.Warnings, error) {
+// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Cinder) ValidateCreate(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
 	cinderlog.Info("validate create", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object creation.
 	return admission.Warnings{}, nil
 }
 
-// ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *Cinder) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Cinder) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
 	cinderlog.Info("validate update", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object update.
 	return admission.Warnings{}, nil
 }
 
-// ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *Cinder) ValidateDelete() (admission.Warnings, error) {
+// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
+func (r *Cinder) ValidateDelete(ctx context.Context, obj runtime.Object) (admission.Warnings, error) {
 	cinderlog.Info("validate delete", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object deletion.
